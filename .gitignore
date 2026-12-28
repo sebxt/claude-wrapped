@@ -1,0 +1,4 @@
+year/
+__pycache__/
+tests/texts/
+.DS_Store

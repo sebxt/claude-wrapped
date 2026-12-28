@@ -1,0 +1,33 @@
+{"v":1,"name":"Ana","year":2026,"lang":"en","beats":[
+{"k":"open","b":"Ana,","c":"this was your 2026 with Claude."},
+{"k":"hello","a":"On March 3 you wrote to Claude:","b":"hi is this thing on","q":1},
+{"k":"basic","a":"The next day you asked Claude:","b":"what is a folder","q":1},
+{"k":"commands","a":"Since May, Claude has typed","n":48212,"c":"commands for you."},
+{"k":"flip","a":"On June 5 at 9:02 PM you told Claude:","b":"i give up","q":1,"a2":"Three minutes later you told Claude:","b2":"wait i have an idea"},
+{"k":"lazy","a":"On June 20 at 11:12 AM you told Claude:","b":"just make it good i trust you","q":1,"c":"Eight minutes later: “not like that”"},
+{"k":"word","a":"You said “please” to Claude","n":618,"c":"times.","w":"please","f":[["please",571],["Please",31],["pleaseee",9],["PLEASE",7]],"mood":"warm"},
+{"k":"moods","a":"On July 14 you said to Claude:","b":"you genius","q":1,"a2":"Two hours later you said to Claude:","b2":"NO NO NO"},
+{"k":"spell","a":"You spelled “definitely”","n":7,"c":"different ways.","s":["definitely","definately","definitly","defintely","definetly","definitley","defiantly"]},
+{"k":"undo","a":"On August 18 you told Claude:","b":"actually no go back to the first one i think that was better","q":1},
+{"k":"three","a":"On September 22 you told Claude:","q":1,"notes":[["At 11:58 PM","the deadline is in two minutes"],["At 12:01 AM","never mind"],["At 12:03 AM","WAIT THEY MOVED IT"]]},
+{"k":"tiny","a":"On October 2 your whole message to Claude was","b":"hm","q":1,"c":"Claude answered: “Good hm or bad hm?”"},
+{"k":"months","a":"You sent Claude","n":4306,"c":"messages.","m":[0,0,212,305,418,377,240,196,502,688,871,497]},
+{"k":"night","a":"You wrote to Claude","n":143,"c":"times after midnight."},
+{"k":"three","a":"On October 21 you told Claude:","q":1,"notes":[["At 3:15 PM","make it shorter"],["At 3:16 PM","ok thats too short"],["At 3:18 PM","make it longer"]]},
+{"k":"mean","a":"On October 28 you asked Claude:","b":"did you even read what i sent you","q":1,"c":"One minute later: “oh i never sent it”"},
+{"k":"many","a":"On November 6,","n":7,"c":"Claudes were working for you at the same time."},
+{"k":"flip","a":"On November 17 at 4:40 PM you told Claude:","b":"write that the printer is broken","q":1,"a2":"Claude answered:","b2":"Is it?"},
+{"k":"late","a":"On December 2 at 4:47 AM you told Claude:","b":"last one and then i sleep","q":1,"c":"One hour later: “ok now the last one”"},
+{"k":"words","a":"You wrote Claude","n":96480,"c":"words.","a2":"“The Great Gatsby” fits into that twice.","book":["The Great Gatsby",48106,2]},
+{"k":"praise","a":"On December 9 you told Claude:","b":"ok this is actually beautiful","q":1,"c":"Two minutes later: “can we change all of it”"},
+{"k":"end","b":"Ana,","c":"that was your 2026 with Claude."}
+],"lines":[
+[88623,"hi is this thing on"],
+[90134,"what is a folder"],
+[225662,"i give up"],
+[225665,"wait i have an idea"],
+[362472,"just make it good i trust you"],
+[395100,"hm"],
+[455000,"did you even read what i sent you"],
+[493200,"ok this is actually beautiful"]
+]}

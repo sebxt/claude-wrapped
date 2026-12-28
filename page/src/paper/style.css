@@ -1,0 +1,2 @@
+.paper .cut { position: absolute; display: block; }
+.paper.over .cut { box-shadow: 0 -.3rem 3rem rgba(24, 14, 0, .42); }

@@ -1,0 +1,66 @@
+@font-face { font-family: Rubik; src: url(/rubik.woff2) format("woff2"); font-weight: 700 900; font-display: block; }
+@font-face { font-family: Sans; src: url(/sans.woff2) format("woff2"); font-weight: 700 800; font-display: block; }
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html { background: #2F86F0; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; overscroll-behavior: none; }
+html.card { background: #ECEAE4; }
+body { position: fixed; inset: 0; overflow: hidden; overflow: clip; }
+/* everything of the screen, also what lies behind the browser's bars */
+#app { position: fixed; left: 0; right: 0; top: 0; height: 100lvh; overflow: hidden; overflow: clip; touch-action: pinch-zoom; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: default; }
+/* what no bar covers: only measured, never seen */
+.area { position: fixed; left: env(safe-area-inset-left); right: env(safe-area-inset-right); top: env(safe-area-inset-top); height: calc(100svh - env(safe-area-inset-top) - env(safe-area-inset-bottom)); visibility: hidden; pointer-events: none; }
+/* here words are measured, never seen */
+.ruler { position: fixed; left: 0; top: 0; visibility: hidden; pointer-events: none; font-kerning: normal; font-synthesis: none; line-height: 1; }
+.ruler span { position: absolute; left: 0; top: 0; white-space: pre; }
+.ruler i, .row i { font-style: normal; letter-spacing: .012em; }
+.stage { position: absolute; font-size: 1.6rem; }
+html.card .stage { overflow: hidden; border-radius: 4.4rem; box-shadow: 0 0 0 1px rgba(40, 30, 10, .05), 0 1.2rem 3.6rem rgba(60, 48, 20, .16); transform: translateZ(0); }
+.layer { position: absolute; left: 0; top: 0; width: 40.2rem; height: 87.4rem; will-change: transform; }
+/* a picture fills the phone also when its shape is a little different */
+.pic { position: absolute; left: 0; top: 0; width: 40.2rem; height: 87.4rem; display: block; transform: scale(var(--m, 1)); }
+video.pic { object-fit: fill; }
+/* the island of the last screen: a second film over a band of the first one, seen only through its mask */
+.land { position: absolute; left: 0; top: 27rem; width: 40.2rem; height: 38rem; overflow: hidden; transform: scale(var(--m, 1)); transform-origin: 20.1rem 16.7rem; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+.land .pic { height: 100%; transform: none; }
+.type { position: absolute; left: 0; top: 0; }
+.row { position: absolute; white-space: nowrap; }
+.row .all, .row span { position: absolute; left: 0; top: 0; white-space: pre; }
+.row .all { width: 100%; }
+.blocks .type { font-family: Rubik, system-ui, sans-serif; font-kerning: normal; font-synthesis: none; }
+.towers { position: absolute; left: 0; top: 0; transform: scale(var(--m, 1)); }
+.plain p { position: absolute; left: 2.2rem; right: 2.2rem; top: 11rem; color: #fff; font: 800 4rem/1.05 Sans, system-ui, sans-serif; letter-spacing: -.01em; }
+
+.chrome { position: absolute; left: 0; top: 0; width: 40.2rem; height: 87.4rem; pointer-events: none; z-index: 20; color: #fff; transition: color .16s; }
+.chrome.dark { color: #17130F; }
+.bar { position: absolute; left: 1.6rem; right: 5rem; top: 7.35rem; height: .3rem; display: flex; gap: .4rem; }
+html.card .bar { top: 3.2rem; }
+.bar i { flex: 1; position: relative; border-radius: .2rem; overflow: hidden; background: color-mix(in srgb, currentColor 34%, transparent); }
+.bar b { position: absolute; inset: 0; background: currentColor; transform: scaleX(0); transform-origin: 0 50%; }
+.horn { position: absolute; right: .3rem; top: 5.3rem; width: 4.4rem; height: 4.4rem; border: 0; background: none; color: inherit; pointer-events: auto; cursor: pointer; padding: 1.2rem; }
+html.card .horn { top: 1.15rem; }
+.horn svg { width: 2rem; height: 2rem; display: block; }
+.horn path { fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.horn .horn { fill: currentColor; }
+.horn .cross, .horn.off .wave { display: none; }
+.horn.off .cross { display: block; }
+.horn:focus-visible, .pick:focus-visible, .copy:focus-visible { outline: .3rem solid currentColor; outline-offset: -.4rem; border-radius: 1rem; }
+.at-start .chrome { visibility: hidden; }
+
+/* the one kind of button that has words */
+.copy { border: 0; border-radius: 3rem; height: 4.3rem; background: #1D1A17; color: #fff; font: 800 1.9rem/4.3rem Sans, system-ui, sans-serif; letter-spacing: -.01em; cursor: pointer; pointer-events: auto; }
+.copy:focus-visible { outline-color: #fff; outline-offset: -.6rem; border-radius: 3rem; }
+.link { position: absolute; visibility: hidden; transform: translateY(12rem); font-size: 1.65rem; line-height: 3.4rem; }
+.link::after { content: ''; position: absolute; inset: -.9rem -1rem -.6rem; }
+.link.on { visibility: visible; transform: none; transition: transform .24s cubic-bezier(.2, .9, .3, 1); }
+
+.start { overflow: hidden; }
+.band { position: absolute; left: 0; width: 40.2rem; overflow: hidden; }
+.art { position: absolute; left: 0; width: 100%; }
+.art img, .art video { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; }
+.photos-band { background: #5783C6; }
+.photos-word { position: absolute; left: 0; width: 40.2rem; text-align: center; color: #fff; font: 800 8.4rem/1 Sans, system-ui, sans-serif; letter-spacing: -.018em; pointer-events: none; }
+.wallpaper { position: absolute; left: 0; width: 40.2rem; display: block; }
+.pick { position: absolute; left: 0; width: 40.2rem; background: none; border: 0; cursor: pointer; color: #fff; }
+.paste { position: absolute; left: 0; top: 0; width: 40.2rem; background: #FFC42E; color: #1D1A17; text-align: center; font-family: Sans, system-ui, sans-serif; }
+.paste p { position: absolute; left: 0; right: 0; font-weight: 700; font-size: 2.6rem; line-height: 3rem; margin-top: -.2rem; letter-spacing: -.018em; }
+.paste .line { font-weight: 800; font-size: 3.5rem; line-height: 3.5rem; margin-top: 0; letter-spacing: -.014em; }
+.paste .copy { position: absolute; left: 12.1rem; width: 16rem; }

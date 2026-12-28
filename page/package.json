@@ -1,0 +1,7 @@
+{
+  "name": "claude-wrapped-page",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "node tools/build.mjs", "check": "tsc --noEmit" },
+  "devDependencies": { "esbuild": "^0.28.2", "typescript": "^7.1.2" }
+}

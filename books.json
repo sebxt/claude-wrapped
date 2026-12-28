@@ -1,0 +1,45 @@
+{
+ "en": [
+  ["The Great Gatsby", 48106],
+  ["Pride and Prejudice", 127302],
+  ["Frankenstein", 75041],
+  ["Alice’s Adventures in Wonderland", 26465],
+  ["Dracula", 160639],
+  ["Moby-Dick", 212760],
+  ["A Christmas Carol", 28541],
+  ["Romeo and Juliet", 25957],
+  ["War and Peace", 563001],
+  ["Metamorphosis", 21934],
+  ["The Tale of Peter Rabbit", 1011]
+ ],
+ "es": [
+  ["Don Quijote de la Mancha", 383629],
+  ["Marianela", 50537],
+  ["Niebla", 56960],
+  ["Platero y yo", 12160],
+  ["El sombrero de tres picos", 67042]
+ ],
+ "fr": [
+  ["Le Tour du monde en quatre-vingts jours", 67428],
+  ["Candide", 34078],
+  ["Madame Bovary", 111235],
+  ["Les Trois Mousquetaires", 220463]
+ ],
+ "de": [
+  ["Die Verwandlung", 19232],
+  ["Faust", 30658],
+  ["Der Prozess", 73783],
+  ["Buddenbrooks", 230049],
+  ["Der Tod in Venedig", 24952]
+ ],
+ "pt": [
+  ["Dom Casmurro", 65699],
+  ["Memórias Póstumas de Brás Cubas", 61340],
+  ["Os Lusíadas", 56372],
+  ["Os Maias", 212158]
+ ],
+ "it": [
+  ["Le avventure di Pinocchio", 41478],
+  ["Inferno", 32691]
+ ]
+}
