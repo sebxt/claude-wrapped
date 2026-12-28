@@ -1213,7 +1213,7 @@ def read(o):
     behind = pool.imap_unordered(scan, helpers, chunksize=max(1, min(64, len(helpers) // 200))) if pool else map(scan, helpers)   # goes on while this process finds the lines
     for p in [os.path.abspath(os.path.expanduser(p)) for p in o.export] or downloads():
         try: a, b, full = export(p, len(paths), begin)
-        except (OSError, ValueError, KeyError, zipfile.BadZipFile) as e: tell('This is no export of claude.ai that can be read:', p, '(%s)' % e); continue
+        except (OSError, ValueError, KeyError, TypeError, AttributeError, zipfile.BadZipFile) as e: tell('This is no export of claude.ai that can be read:', p, '(%s)' % e); continue
         paths.append(p); chats += a; name = name or full
         for q in b: heard(*q)
     rows = [r for r in merge(told, chats, left) if begin <= r['t'] < end]; dull = by_program(rows); rows = [r for r in rows if id(r) not in dull]; same = collections.Counter(r['x'] for r in rows if len(r['x'].split()) > 9)
@@ -1521,7 +1521,8 @@ def make(o):
     with open(path, encoding='utf-8-sig') as f:
         try: p = json.load(f)
         except ValueError as e: sys.exit('picks.json is no JSON: %s' % e)
-    say, wrong = translated(p, o.out); y, meta = year_of(o, SAY if wrong else say); name = flat(str(p.get('name') or '')); picks = p.get('beats') or []
+    if not isinstance(p, dict): sys.exit('picks.json: the choices stand in braces, as MAKE.md shows')
+    say, wrong = translated(p, o.out); y, meta = year_of(o, SAY if wrong else say); name = flat(str(p.get('name') or '')); picks = [b if isinstance(b, dict) else {'k': str(b)} for b in p.get('beats') or []]
     if len(y.rows) < THIN: sys.exit(thin(len(y.rows), y.year, any(r.get('door') == 'claude.ai' for r in y.rows)))
     if not re.fullmatch(r"[^\W\d_][^\W\d_'’. -]*(?:['’. -][^\W\d_'’. -]+)*\.?", name) or len(name) > 16: wrong.append('"name": the first name, at most 16 letters')
     if p.get('lang') and say is SAY and not p['lang'].startswith('en'): wrong.append('"lang" is %s but the sentences are English: write year/say.json (python3 wrapped.py say)' % p['lang'])

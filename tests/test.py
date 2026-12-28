@@ -25,6 +25,11 @@ def store(path, o):
     with open(path, 'w', encoding='utf-8') as f: json.dump(o, f, ensure_ascii=False)
 
 
+def write(path, t):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, 'w', encoding='utf-8') as f: f.write(t)
+
+
 class Traps(unittest.TestCase):
     """one small record with every trap in it"""
 
@@ -213,6 +218,40 @@ class Rules(unittest.TestCase):
             for n in range(7): c.user(at(n), again); c.user(at(n + .1), 'again please'); c.user(at(n + .2), 'line %d of the lamps' % n)
             c.save(d); out = os.path.join(d, 'out'); run(d, 'UTC', 'read', '--out', out); rows, meta = w.load(out); y = w.Year(rows, meta['side'], w.Clock('UTC'), 2026)
             self.assertFalse([r for r in y.lines if 'every open lamp' in r['x']]); self.assertEqual((y.forms('every'), y.forms('again'), len(y.sure)), ({}, {'again': 7}, 21))
+    def test_what_a_record_can_hold(self):
+        with tempfile.TemporaryDirectory() as d:
+            c = people.Chat(people.random.Random(6), '/x'); at = lambda n: datetime.datetime(2026, 4, 1, 12, tzinfo=UTC) + datetime.timedelta(hours=n)
+            for n in range(230): c.user(at(9 * n), 'line %d of the lamps' % n)
+            c.user(at(2100), [dict(type='image', source={}), dict(type='text', text='what is on this picture')]); c.user(at(2101), None); c.user(at(2102), []); c.user(at(2103), [dict(type='tool_result', content='no person')]); c.save(d); one = os.path.join(d, '.claude', 'projects', '-x', c.id + '.jsonl')
+            with open(one, 'a', encoding='utf-8') as f: f.write('{"type":"assistant","message":{"model":"claude-opus-5-6","role":"assistant","content":[{"type":"text","text":"You’re right\n{"type":"user","message":{"role":"user","content":"the computer went o')   # two lines that were never finished
+            people.lines(os.path.join(d, '.claude', 'history.jsonl'), [dict(display='typed in the terminal', pastedContents={}, timestamp=int(at(2110).timestamp() * 1000), project='/x', sessionId='h'), dict(timestamp='?'), [], dict(display=None, timestamp=1)])
+            with open(os.path.join(d, '.claude', 'history.jsonl'), 'a', encoding='utf-8') as f: f.write('{"display":"half a li')
+            store(os.path.join(d, '.claude', 'stats-cache.json'), {'version': 4, 'lastComputedDate': '2026-12-31', 'dailyActivity': [dict(date='2026-%02d-02' % m, messageCount=9, sessionCount=1, toolCallCount=70) for m in range(1, 13)]})
+            with zipfile.ZipFile(os.path.join(d, 'another.zip'), 'w') as z: z.writestr('conversations.json', '{"mapping": 1}')
+            out = os.path.join(d, 'out'); r = run(d, 'UTC', 'read', '--export', os.path.join(d, 'another.zip'), '--out', out); rows, _ = w.load(out); self.assertEqual((len(rows), [x['x'] for x in rows[-2:]]), (232, ['what is on this picture', 'typed in the terminal'])); self.assertIn('This is no export', r.stdout + r.stderr)
+    def test_the_counts_of_a_year_beside_the_chats_of_a_month(self):
+        with tempfile.TemporaryDirectory() as d:
+            c = people.Chat(people.random.Random(7), '/x'); at = lambda n: datetime.datetime(2026, 11, 20, 12, tzinfo=UTC) + datetime.timedelta(hours=n)
+            for n in range(230): c.user(at(3 * n), 'line %d of the lamps' % n); c.shell(at(3 * n + 1), 'ls')
+            c.save(d); stats = os.path.join(d, '.claude', 'stats-cache.json'); out = os.path.join(d, 'out'); said = lambda: json.loads(text(out, 'facts.json'))['moments']['commands']['screen']
+            store(stats, {'version': 4, 'lastComputedDate': '2026-12-31', 'dailyActivity': [dict(date='2026-%02d-02' % m, messageCount=9, sessionCount=1, toolCallCount=70) for m in range(1, 13)]}); run(d, 'UTC', 'read', '--out', out); self.assertIn('840', said())
+            write(stats, '{"dailyActivity": ['); run(d, 'UTC', 'read', '--out', out); self.assertIn('230', said())
+    def test_a_second_folder_of_the_same_repository(self):
+        with tempfile.TemporaryDirectory() as d:
+            write(os.path.join(d, 'house', '.git', 'logs', 'HEAD'), '0 1 A <a@example.com> 1780000000 +0200\tcommit: a\n0 1 A <a@example.com> 1780000100 +0000\tcommit: b\n'); write(os.path.join(d, 'house', '.git', 'worktrees', 'shed', 'logs', 'HEAD'), '0 1 A <a@example.com> 1780009999 -0500\tcommit: c\n')
+            write(os.path.join(d, 'shed', '.git'), 'gitdir: ' + os.path.join(d, 'house', '.git', 'worktrees', 'shed') + '\n'); os.makedirs(os.path.join(d, 'shed', 'deep')); self.assertEqual(w.git_times([os.path.join(d, 'shed', 'deep')], 0), [(1780000000, 120), (1780009999, -300)]); self.assertEqual(w.git_times([os.path.join(d, 'nowhere')], 0), [])
+    def test_a_word_that_claude_names(self):
+        y = year(*[row(i + 1, '05-%02d 10:00' % (1 + i), 'is it ' + x) for i, x in enumerate(['petrichor', 'petricor', 'petrickor', 'petrichore', 'petrichor', 'petrchor'])]); b = w.beat(y, {'k': 'spell', 'w': 'petrichor'}, 'Ana'); self.assertEqual((b['n'], sorted(b['s'])), (5, ['petrchor', 'petrichor', 'petrichore', 'petrickor', 'petricor']))
+        with self.assertRaises(w.Bad) as e: w.beat(y, {'k': 'spell', 'w': 'lighthouse'}, 'Ana')
+        self.assertIn('4 ways', str(e.exception))
+    def test_files_that_are_no_json(self):
+        with tempfile.TemporaryDirectory() as d:
+            c = people.Chat(people.random.Random(8), '/x')
+            for n in range(210): c.user(datetime.datetime(2026, 4, 1, 12, tzinfo=UTC) + datetime.timedelta(hours=9 * n), 'line %d of the lamps' % n)
+            c.save(d); out = os.path.join(d, 'out'); run(d, 'UTC', 'read', '--out', out); picks = os.path.join(out, 'picks.json'); make = lambda: (lambda r: r.stdout + r.stderr)(run(d, 'UTC', 'make', '--closed', '--out', out, ok=False)); self.assertIn('Write year/picks.json first', make())
+            write(picks, '{"name": "Ana",'); self.assertIn('picks.json is no JSON', make()); self.assertIn('is no JSON', run(d, 'UTC', 'link', picks, ok=False).stderr); store(picks, ['open']); self.assertIn('stand in braces', make()); store(picks, {'name': 'Ana', 'beats': [{'k': 'hello'}, {'k': 'flip', 'ids': [1]}, {'k': 'lamp'}, 'tiny', {'k': 'tiny', 'id': 'one'}, {'k': 'lazy', 'id': 3}]}); self.assertEqual(len(re.findall(r'(?m)^.*moment \d+ \(', make())), 5)
+            self.assertIn('Translate', run(d, 'UTC', 'say', '--out', out).stdout); self.assertIn('already there', run(d, 'UTC', 'say', '--out', out).stdout); write(os.path.join(out, 'say.json'), '{"open": '); self.assertIn('say.json is no JSON', make()); os.remove(os.path.join(out, 'say.json'))
+            os.remove(os.path.join(d, '.claude', 'projects', '-x', c.id + '.jsonl')); rows, meta = w.load(out); self.assertIn('is no longer in', w.prove(w.Year(rows, meta['side'], w.Clock('UTC'), 2026), meta, {3})[0])
     def test_the_answers_of_one_day(self):
         with tempfile.TemporaryDirectory() as d:
             c = people.Chat(people.random.Random(4), '/x'); at = lambda n: datetime.datetime(2026, 4, 1, 12, n, tzinfo=UTC)
@@ -338,6 +377,12 @@ class People(unittest.TestCase):
         packed = link.split('#1')[1]; self.assertEqual(json.loads(zlib.decompress(base64.urlsafe_b64decode(packed + '=' * (-len(packed) % 4)), -15)), story)
         self.assertEqual([b['k'] for b in story['beats']], 'open hello months word tiny late flip three night praise end'.split()); self.assertEqual(story['beats'][3]['mood'], 'warm')
         self.assertEqual(story['beats'][7]['notes'][2], ['At 3:47 PM', 'I SAID NO TAPESTRY']); self.assertTrue(all(0 <= t < 527040 for t, _ in story['lines']))
+    def test_an_export_that_was_unpacked(self):
+        home = os.path.join(self.dir, 'novelist'); box = os.path.join(home, 'unpacked'); out = os.path.join(self.dir, 'unpacked'); inside = [f for f in os.listdir(os.path.join(home, 'Downloads')) if f.endswith('.zip')][0]
+        with zipfile.ZipFile(os.path.join(home, 'Downloads', inside)) as z: z.extractall(box)
+        for way in (box, os.path.join(box, 'conversations.json')):
+            run(home, 'America/Chicago', 'read', '--export', way, '--out', out); f = json.loads(text(out, 'facts.json')); self.assertEqual((f['name'], f['messages'], f['moments']['months']), ('Maren', self.facts('novelist')['messages'], self.facts('novelist')['moments']['months']))
+            rows, meta = w.load(out); self.assertEqual(w.prove(w.Year(rows, meta['side'], w.Clock('America/Chicago'), 2026), meta, {1, 2, 3}), [])
     def test_another_line_in_each_look(self):
         some = [{'k': 'hello', 'say': 'hello. i write novels. please do not write mine'}, {'k': 'word', 'w': 'please'}, {'k': 'flip', 'both': ['the dog has to die doesnt it', 'i hate you']}, {'k': 'tiny', 'say': 'meow', 'answer': 'Is that you, or the cat?'}, {'k': 'three', 'both': ['stop saying tapestry', 'you said tapestry again', 'I SAID NO TAPESTRY']}, {'k': 'late'}]
         last = lambda *only: [{'k': 'praise', 'say': 'you were the only one awake', **only[0]}, {'k': 'praise', 'say': 'thank you for not writing it for me', **only[1]}]; copy = lambda v: json.loads(json.dumps(v))
