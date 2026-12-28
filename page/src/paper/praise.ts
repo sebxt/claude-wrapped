@@ -1,4 +1,5 @@
 import { cl, io, out, p, smooth } from '../fit';
+import { toll } from '../words';
 import { linear } from './gl';
 import { bits, even, leftward, rows, said, torn } from './hello';
 import { Scene } from './scene';
@@ -55,7 +56,7 @@ const own = (t: string) => /[^\p{Script=Latin}\p{Script=Greek}\p{Script=Cyrillic
 const formed = (q: Letter, f: (x: number, y: number) => [number, number]): Letter => { const shape = q.shape.map(g => { const o = new Array<number>(g.length); for (let i = 0; i < g.length; i += 2) [o[i], o[i + 1]] = f(g[i]!, g[i + 1]!); return o; }); return { ...q, shape, box: bounds(shape) }; };
 /** The words in as many rows as fill the page: each from side to side, one close under the other. When they are too few or too many, the letters are cut a little higher or lower. */
 function* page(words: string, l: string, r: string, top: number): Generator<void, Letter[][]> {
-  const B = bits(words), type: Omit<Type, 'size'> = { track: -0.02 }, room = END - top, wide = X1 - X0 - 1, side = B.length > 0 && leftward(B[0]!.t); if (!B.length) return [];
+  const B = bits(words), ends = toll(B.map(q => q.t), document.documentElement.lang), type: Omit<Type, 'size'> = { track: -0.02 }, room = END - top, wide = X1 - X0 - 1, side = B.length > 0 && leftward(B[0]!.t); if (!B.length) return [];
   /** one row at the size at which it is as wide as the page; between its words is always so much air that two of them are never read as one */
   const set = (t: string): Row => { let size = 90, L: Letter[] = []; for (let k = 0; k < 4; k++) { L = row(t, { ...type, size, air: GAP * size }); let less = 0; L = L.map((q, i) => { const e = L[i - 1]; if (e && e.word !== q.word) less += /\p{Lu}/u.test(q.sign) && /\p{Lu}/u.test(e.sign) ? -0.05 : Math.min(0.065, (q.box[0] - e.box[2]) / size - WORD); else if (e && /[，。、！？；：]/.test(e.sign)) less += 0.36; return less ? formed(q, (x, y) => [x - less * size, y]) : q; }); const now = Math.max(...L.map(q => q.box[2])) - Math.min(...L.map(q => q.box[0])); if (Math.abs(now / wide - 1) < 0.0015) break; size *= wide / now; } const x0 = X0 + 0.5 - Math.min(...L.map(q => q.box[0])); return { L: L.map(q => formed(q, (x, y) => [x + x0, y])), size }; };
   /** the marks alone, one in each corner, for a word that stands under them */
@@ -68,7 +69,7 @@ function* page(words: string, l: string, r: string, top: number): Generator<void
   const loose = ({ L, size, stiff }: Row, k: number): Row => { let more = 0; const at = L.map((q, i) => { const e = L[i - 1]; if (e && e.word !== q.word) more += (q.box[0] - e.box[2]) * (Math.max(1, k) ** 0.7 - 1); return more - X0 - 0.5; }), s = wide / (wide + more); return { stiff, size: size * s, L: L.map((q, i) => formed(q, (x, y) => [X0 + 0.5 + (x + at[i]!) * s, y * s])) }; };
   interface Plan { R: Row[]; k: number; f: number; score: number; most: number } let best: Plan | null = null; const parts = torn(B, 12), signs = B.flatMap(b => (TIGHT.test(b.t) ? (b.t.match(/[\p{Ps}\p{Pi}]*[^\p{P}]\p{M}*\p{P}*/gu) ?? [b.t]).map((t, i) => ({ t, gap: b.gap && !i })) : [b])), ways = [B, ...(parts.length > B.length ? [parts] : []), ...(signs.length > B.length ? [signs] : [])];
   for (const [w, C] of ways.entries()) for (let n = 1; n <= Math.min(9, C.length); n++) for (const alone of n === 1 && B.length === 1 ? [false, true] : [false]) {
-    const T = even(C, n, { ...type, size: 90 }); if (!alone) { if (side) { T[0] += n > 1 ? r : ''; T[n - 1] = l + T[n - 1]; if (n < 2) T[0] += r; } else { T[0] = l + T[0]; T[n - 1] += r; } }
+    const T = even(C, n, { ...type, size: 90 }, undefined, w ? undefined : ends.row); if (!alone) { if (side) { T[0] += n > 1 ? r : ''; T[n - 1] = l + T[n - 1]; if (n < 2) T[0] += r; } else { T[0] = l + T[0]; T[n - 1] += r; } }
     let R: Row[] = []; for (const t of T) { R.push(set(t)); yield; } if (alone) R.unshift(crown(Math.min(170, R[0]!.size))); R = R.map(({ L, size, stiff }, i) => ({ stiff, L: i === R.length - 1 ? L : L.map(q => (q.box[3] > 1 ? formed(q, (x, y) => [x, y > 0 ? y * 0.84 : y]) : q)), size }));
     const one = pack(R, AIR, 1), airs = (R.length - 1) * AIR, full = (room - airs) / Math.max(1, one.end - airs), most = n === 1 ? 2.1 : n === 2 ? 1.8 : 1.5, k = cl(full, 0.88, most), f = Math.min(1, full / 0.88), rest = Math.max(0, 1 - most / full), S = R.filter(q => !q.stiff).map(q => Math.log(q.size)), mean = S.reduce((q, v) => q + v, 0) / S.length, score = -Math.abs(Math.log(k)) * (n < 3 ? 0.6 : 1) - 5 * (1 - f) - 1.6 * rest - 0.5 * Math.sqrt(S.reduce((q, v) => q + (v - mean) ** 2, 0) / S.length) - (w ? 0.3 : 0) - giant(S); if (!best || score > best.score) best = { R, k, f, score, most };
   }

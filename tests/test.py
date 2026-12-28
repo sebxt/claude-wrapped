@@ -200,6 +200,11 @@ class Rules(unittest.TestCase):
         with mock.patch.multiple(w, LINES=300, ROOM=0): worth = w.read_worth(y); t, more = w.sheet(y, worth, []), w.rest(y)
         ids = lambda x: [int(q) for q in re.findall(r'(?m)^#(\d+)', x)]; self.assertGreater(len(ids(more)), 1000); self.assertFalse(set(ids(more)) & set(ids(t))); self.assertEqual(ids(more), sorted(ids(more))); self.assertIn('more.txt holds %d other' % len(ids(more)), t)
         few = year(*y.rows[:100]); self.assertEqual((len(w.read_worth(few)), few.more), (100, []))
+    def test_a_very_full_year_from_the_record_to_the_end(self):
+        with tempfile.TemporaryDirectory() as d:
+            c = people.Chat(people.random.Random(5), '/x'); odd = 'abcdefghijklmnopqrstuvwxyz'
+            for i in range(2600): c.user(datetime.datetime(2026, 1, 2, tzinfo=UTC) + datetime.timedelta(hours=3 * i), 'the %s%s lighthouse is %s%s' % (odd[i % 26], odd[i // 26 % 26] * 2, odd[i // 7 % 26] * 3, odd[i % 11]))
+            c.save(d); out = os.path.join(d, 'out'); run(d, 'UTC', 'read', '--out', out); self.assertGreater(len(re.findall(r'(?m)^#\d+', text(out, 'more.txt'))), 100); self.assertIn('"messages": 2600', text(out, 'facts.json')); self.assertIn('#', text(out, 'photos.txt'))
     def test_what_they_call_claude(self):
         said = ['dude look at this lamp', 'why is it blue dude', 'the lamp is too small', 'make the lamp round']; y = year(*[row(i + 1, '%02d-%02d 10:%02d' % (1 + i % 12, 1 + i % 27, i % 60), said[i % 4]) for i in range(120)]); self.assertEqual(y.calls(), [['dude', 60]])
     def test_a_long_text_sent_again_and_again_is_no_line(self):

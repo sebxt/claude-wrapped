@@ -1196,8 +1196,8 @@ def read(o):
     end = clock.start(year + 1)
     marks = [int((calendar.timegm((year, m, 1, 0, 0, 0)) + begin - calendar.timegm((year, 1, 1, 0, 0, 0))) // 60) for m in range(1, 13)]
     if jobs or told: tell('Reading %d chat files (%.1f GB) and %d typed lines on this computer. Nothing is sent anywhere.' % (len(jobs), size / 1e9, len(told)))
-    work, rest = [], sum(s for helper, s, _ in jobs if helper)
-    for i, (helper, s, p) in enumerate(jobs): work.append((start + i, p, helper, marks, (tuple(o.also), tuple(o.quotes)), until, rest, cpu if pool or size > 5e7 else 1)); rest -= s if helper else 0
+    work, ahead = [], sum(s for helper, s, _ in jobs if helper)
+    for i, (helper, s, p) in enumerate(jobs): work.append((start + i, p, helper, marks, (tuple(o.also), tuple(o.quotes)), until, ahead, cpu if pool or size > 5e7 else 1)); ahead -= s if helper else 0
     mains, helpers = [w for w in work if not w[2]], [w for w in work if w[2]]
     pool = pool or (multiprocessing.Pool(cpu, gentle) if size > 5e7 and cpu > 1 else None)
     shell, groups, said, right, cut, apps = {}, {}, set(), collections.Counter(), 0, []

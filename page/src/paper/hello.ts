@@ -26,10 +26,10 @@ export const torn = (B: Bit[], from: number): Bit[] => B.flatMap(b => { const q 
 const LEFT = '\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufeff', FROM_RIGHT = new RegExp(`^[^\\p{L}]*[${LEFT}]`, 'u'), PARTS = new RegExp(`[${LEFT}](?:[${LEFT}\\s]*[${LEFT}])?|\\s+|[^\\s${LEFT}]+(?:\\s+[^\\s${LEFT}]+)*`, 'gu');
 export const leftward = (t: string) => FROM_RIGHT.test(t);
 const visual = (t: string) => (leftward(t) ? (t.match(PARTS) ?? [t]).map(q => { const [, a = '', m = '', e = ''] = /^(\p{P}*)(.*?)(\p{P}*)$/su.exec(q) ?? []; return m ? [...e].reverse().join('') + m + [...a].reverse().join('') : q; }).reverse().join('') : t);
-/** the bits in k rows, as even as they can be; no row ends with a short word that belongs to the next one */
-export function even(b: Bit[], k: number, o: Type, hold = 0.012): string[] {
+/** the bits in k rows, as even as they can be; no row ends with a short word that belongs to the next one. lose = what a row from bit i to bit j loses besides */
+export function even(b: Bit[], k: number, o: Type, hold = 0.012, lose: (i: number, j: number) => number = () => 0): string[] {
   const n = b.length, w = b.map(q => wide(q.t, o)), space = o.size * 0.24, sum = [0]; b.forEach((q, i) => sum.push(sum[i]! + w[i]! + (q.gap ? space : 0))); const long = (i: number, j: number) => sum[j]! - sum[i]! - (b[i]!.gap ? space : 0), mean = Math.max(sum[n]! / k, ...w), best = Array.from({ length: k + 1 }, () => new Array<number>(n + 1).fill(Infinity)), way = best.map(r => r.map(() => 0)); best[0]![0] = 0;
-  for (let r = 1; r <= k; r++) for (let j = r; j <= n; j++) for (let i = r - 1; i < j; i++) { const c = best[r - 1]![i]! + ((long(i, j) - mean) / mean) ** 2 + (j < n ? (/^\p{Ll}{1,4}$/u.test(b[j - 1]!.t) ? hold : /[\d,，、。:：]$/.test(b[j - 1]!.t) ? -hold * 0.6 : 0) : 0); if (c < best[r]![j]!) { best[r]![j] = c; way[r]![j] = i; } }
+  for (let r = 1; r <= k; r++) for (let j = r; j <= n; j++) for (let i = r - 1; i < j; i++) { const c = best[r - 1]![i]! + ((long(i, j) - mean) / mean) ** 2 + lose(i, j) + (j < n ? (/^\p{Ll}{1,4}$/u.test(b[j - 1]!.t) ? hold : /[\d,，、。:：]$/.test(b[j - 1]!.t) ? -hold * 0.6 : 0) : 0); if (c < best[r]![j]!) { best[r]![j] = c; way[r]![j] = i; } }
   const rows: string[] = []; for (let r = k, j = n; r > 0; r--) { const i = way[r]![j]!; rows.unshift(visual(text(b, i, j))); j = i; } return rows;
 }
 /** a sentence in as few rows as let it stay as large as o.size, at most so many; then as large as the width lets it be */
